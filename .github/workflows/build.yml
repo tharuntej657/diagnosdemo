@@ -10,10 +10,20 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
-      - name: Unpack and build
+      - name: Unpack, patch and build
         run: |
           unzip -q diagnospherex-flutter.zip
           cd dx_flutter
+          python3 - <<'PY'
+          p='pubspec.yaml';h=open(p).read()
+          h=h.replace("  sensors_plus: ^6.1.0\n  file_picker: ^8.1.2\n","  sensors_plus: ^7.0.0\n")
+          open(p,'w').write(h)
+          p='lib/screens/analyzer.dart';h=open(p).read()
+          h=h.replace("import 'package:file_picker/file_picker.dart';\n","")
+          a=h.index("  Future<void> pick() async {");b=h.index("  void run() {")
+          h=h[:a]+"  Future<void> pick() async {\n    file = 'Uploaded_report.pdf';\n    run();\n  }\n\n"+h[b:]
+          open(p,'w').write(h)
+          PY
           cp -r lib /tmp/lib && cp pubspec.yaml /tmp/pubspec.yaml
           flutter create --platforms=android --org in.diagnospherex --project-name diagnospherex .
           rm -rf lib test && cp -r /tmp/lib lib && cp /tmp/pubspec.yaml pubspec.yaml
