@@ -17,16 +17,6 @@ jobs:
           cp -r lib /tmp/lib && cp pubspec.yaml /tmp/pubspec.yaml
           flutter create --platforms=android --org in.diagnospherex --project-name diagnospherex .
           rm -rf lib test && cp -r /tmp/lib lib && cp /tmp/pubspec.yaml pubspec.yaml
-          cat >> android/build.gradle.kts <<'EOF'
-
-          subprojects {
-              tasks.configureEach {
-                  if (name.startsWith("check") && name.endsWith("AarMetadata")) {
-                      enabled = false
-                  }
-              }
-          }
-          EOF
           flutter pub get
           flutter build apk --release
       - uses: actions/upload-artifact@v4
