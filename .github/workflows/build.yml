@@ -1,8 +1,6 @@
 name: Build apps
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -12,27 +10,16 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
-      - name: Generate platform folders without touching our code
+      - name: Unpack and build
         run: |
+          unzip -q diagnospherex-flutter.zip
+          cd dx_flutter
           cp -r lib /tmp/lib && cp pubspec.yaml /tmp/pubspec.yaml
-          flutter create --platforms=android,ios --org in.diagnospherex --project-name diagnospherex .
+          flutter create --platforms=android --org in.diagnospherex --project-name diagnospherex .
           rm -rf lib test && cp -r /tmp/lib lib && cp /tmp/pubspec.yaml pubspec.yaml
-      - run: flutter pub get
-      - run: flutter build apk --release
+          flutter pub get
+          flutter build apk --release
       - uses: actions/upload-artifact@v4
-        with: { name: DiagnoSphereX-apk, path: build/app/outputs/flutter-apk/app-release.apk }
-  ios:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with: { channel: stable, cache: true }
-      - run: |
-          cp -r lib /tmp/lib && cp pubspec.yaml /tmp/pubspec.yaml
-          flutter create --platforms=android,ios --org in.diagnospherex --project-name diagnospherex .
-          rm -rf lib test && cp -r /tmp/lib lib && cp /tmp/pubspec.yaml pubspec.yaml
-      - run: flutter pub get
-      - run: flutter build ios --release --no-codesign
-      - run: cd build/ios/iphoneos && zip -qr Runner-unsigned.zip Runner.app
-      - uses: actions/upload-artifact@v4
-        with: { name: DiagnoSphereX-ios-unsigned, path: build/ios/iphoneos/Runner-unsigned.zip }
+        with:
+          name: DiagnoSphereX-apk
+          path: dx_flutter/build/app/outputs/flutter-apk/app-release.apk
