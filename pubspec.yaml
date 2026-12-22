@@ -8,7 +8,19 @@ dependencies:
   flutter:
     sdk: flutter
   sensors_plus: ^7.0.0
+dev_dependencies:
+  flutter_launcher_icons: ^0.14.4
 flutter:
   uses-material-design: true
   assets:
     - assets/logo.png
+  shaders:
+    - shaders/clear_lens.frag
+    - shaders/liquid_lens.frag
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/logo.png
+  adaptive_icon_background: "#0B1219"
+  adaptive_icon_foreground: assets/logo.png
