@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 class C {
-  static const navy = Color(0xFF0B1F44), teal = Color(0xFF0FB5AE), cyan = Color(0xFF38BDF8);
-  static const violet = Color(0xFF7C5CFF), ok = Color(0xFF16A34A), am = Color(0xFFF59E0B), rd = Color(0xFFE5484D);
+  static const navy = Color(0xFF34435F), teal = Color(0xFF379E99), cyan = Color(0xFF499DBB);
+  static const violet = Color(0xFF806BC0), ok = Color(0xFF27845A), am = Color(0xFFB97818), rd = Color(0xFFC94E56);
 }
 
 bool isDark(BuildContext c) => Theme.of(c).brightness == Brightness.dark;
@@ -28,7 +28,7 @@ ThemeData buildTheme(Brightness b) {
         backgroundColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 0, foregroundColor: fg),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: d ? Colors.white.withOpacity(.07) : Colors.white.withOpacity(.55),
+      fillColor: d ? Colors.white.withOpacity(.07) : Colors.white.withOpacity(.64),
       border: ob(hair),
       enabledBorder: ob(hair),
       focusedBorder: ob(C.teal.withOpacity(.9), 1.6),
