@@ -389,6 +389,7 @@ class LiquidPane extends StatelessWidget {
     );
     final k = LG.k();
     final base = LG.base(d);
+    final surfaceFill = fill;
     final a = LG.baseOpacity() * k;
     const fallbackFill = Colors.transparent;
 
@@ -399,17 +400,21 @@ class LiquidPane extends StatelessWidget {
         shape: shape,
         gradient: gradient,
         color: gradient == null
-            ? (fill == null
+            ? (surfaceFill == null
                   ? fallbackFill
-                  : fill.withOpacity(fill.opacity.clamp(0.0, .15).toDouble()))
+                  : surfaceFill.withOpacity(
+                      surfaceFill.opacity.clamp(0.0, .15).toDouble(),
+                    ))
             : null,
       );
     } else if (gradient != null) {
       deco = ShapeDecoration(shape: shape, gradient: gradient);
-    } else if (fill != null) {
+    } else if (surfaceFill != null) {
       deco = ShapeDecoration(
         shape: shape,
-        color: fill.withOpacity(fill.opacity.clamp(0.0, .14).toDouble()),
+        color: surfaceFill.withOpacity(
+          surfaceFill.opacity.clamp(0.0, .14).toDouble(),
+        ),
       );
     } else {
       deco = ShapeDecoration(
