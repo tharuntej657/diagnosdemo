@@ -1,0 +1,14 @@
+name: diagnospherex
+description: DiagnoSphereX - Decode. Diagnose. Deliver.
+publish_to: none
+version: 1.1.0+2
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  sensors_plus: ^7.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo.png
