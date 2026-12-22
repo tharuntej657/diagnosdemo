@@ -63,7 +63,7 @@ class LG {
   static double baseOpacity(bool d) => d ? .15 : .40;
   static Color puck(bool d) => d ? const Color(0xFF2E2E2E) : const Color(0xFFD1D1D1);
   static Color shadow(bool d) => d ? const Color(0x59000000) : const Color(0x1F000000);
-  static double saturation(bool d) => d ? 1.70 : 1.50;
+  static double saturation(bool d) => 1 + ((d ? 1.70 : 1.50) - 1) * app.satK;
   static Color accent(bool d) => d ? const Color(0xFF3DD9D2) : const Color(0xFF0A9A94);
   static Color trackOff(bool d) => d ? const Color(0xFF787880).withOpacity(.36) : const Color(0xFF787878).withOpacity(.20);
 
@@ -323,7 +323,7 @@ class LiquidPane extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = isDark(context);
     final liquid = app.liquid;
-    final shape = RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(radius));
+    final shape = RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(radius * app.radiusK));
     final k = LG.k();
     final base = LG.base(d);
     final a = ((strong ? (d ? .30 : .62) : LG.baseOpacity(d)) * k).clamp(0.0, 1.0);
@@ -355,7 +355,7 @@ class LiquidPane extends StatelessWidget {
       child: Stack(fit: StackFit.passthrough, children: [
         Positioned.fill(
             child: (liquid && blur > 0)
-                ? BackdropFilter(filter: LG.filter(d, blur * (.7 + .3 * k)), child: surface)
+                ? BackdropFilter(filter: LG.filter(d, blur * (.7 + .3 * k) * app.blurK), child: surface)
                 : surface),
         if (press != null) Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _GlowPainter(press!, shape, d)))),
         Padding(padding: padding, child: child),
