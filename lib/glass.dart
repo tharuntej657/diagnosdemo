@@ -102,8 +102,8 @@ class _BS extends State<Backdrop> with SingleTickerProviderStateMixin {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: d
-                      ? const [Color(0xFF050E24), Color(0xFF0A1B3D), Color(0xFF08142E)]
-                      : const [Color(0xFFF1F7FF), Color(0xFFE3EFFF), Color(0xFFF0EAFF)])),
+                      ? const [Color(0xFF101A32), Color(0xFF192541), Color(0xFF171D38)]
+                      : const [Color(0xFFF6FAFF), Color(0xFFF0ECFC), Color(0xFFEAF7F5)])),
           child: const SizedBox.expand()),
       RepaintBoundary(
         child: AnimatedBuilder(
@@ -111,10 +111,10 @@ class _BS extends State<Backdrop> with SingleTickerProviderStateMixin {
           builder: (_, __) {
             final t = c.value * 2 * pi;
             return Stack(fit: StackFit.expand, children: [
-              blob(sz.width * .15 + sin(t) * 50, sz.height * .12 + cos(t) * 40, sz.width, C.cyan, .50),
-              blob(sz.width * .9 + cos(t) * 40, sz.height * .42 + sin(t) * 60, sz.width * .95, C.violet, .46),
-              blob(sz.width * .3 + sin(t + 2) * 50, sz.height * .95 + cos(t) * 30, sz.width * 1.1, C.teal, .50),
-              blob(sz.width * .75 + cos(t + 1) * 45, sz.height * .72 + sin(t + 3) * 40, sz.width * .6, const Color(0xFFFF7AC6), .22),
+              blob(sz.width * .12 + sin(t) * 38, sz.height * .12 + cos(t) * 32, sz.width * 1.05, C.cyan, .36),
+              blob(sz.width * .91 + cos(t) * 34, sz.height * .38 + sin(t) * 48, sz.width * .92, C.violet, .34),
+              blob(sz.width * .30 + sin(t + 2) * 42, sz.height * .94 + cos(t) * 26, sz.width * 1.08, C.teal, .36),
+              blob(sz.width * .76 + cos(t + 1) * 36, sz.height * .72 + sin(t + 3) * 32, sz.width * .68, const Color(0xFFEAA9D2), .20),
             ]);
           },
         ),

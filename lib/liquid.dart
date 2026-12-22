@@ -58,9 +58,9 @@ class Tilt {
 // ───────────────────────── design tokens (port of GlassTintTokens) ─────────────────────────
 
 class LG {
-  /// Base of a live glass surface: a white lift in dark, #F5F5F7 in light.
-  static Color base(bool d) => d ? Colors.white : const Color(0xFFF5F5F7);
-  static double baseOpacity(bool d) => d ? .15 : .40;
+  /// Base of a live glass surface: a white lift in dark, a cool pearl tint in light.
+  static Color base(bool d) => d ? Colors.white : const Color(0xFFF9F8FF);
+  static double baseOpacity(bool d) => d ? .15 : .46;
   static Color puck(bool d) => d ? const Color(0xFF2E2E2E) : const Color(0xFFD1D1D1);
   static Color shadow(bool d) => d ? const Color(0x59000000) : const Color(0x1F000000);
   static double saturation(bool d) => d ? 1.70 : 1.50;
@@ -237,6 +237,36 @@ class _RimPainter extends CustomPainter {
       o.dark != dark || o.strength != strength || o.fancy != fancy || o.tilt != tilt || o.shape != shape;
 }
 
+/// A broad, soft reflection makes the frosted surface read as curved glass.
+class _SheenPainter extends CustomPainter {
+  const _SheenPainter(this.shape, this.dark);
+  final ShapeBorder shape;
+  final bool dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final rect = Offset.zero & size;
+    canvas.drawPath(
+      shape.getOuterPath(rect),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withOpacity(dark ? .13 : .24),
+            Colors.white.withOpacity(dark ? .045 : .09),
+            Colors.white.withOpacity(0),
+          ],
+          stops: const [0, .28, 1],
+        ).createShader(rect),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _SheenPainter old) => old.shape != shape || old.dark != dark;
+}
+
 /// Pointer-following highlight (Convx InteractiveHighlight).
 class _GlowPainter extends CustomPainter {
   _GlowPainter(this.ctl, this.shape, this.dark) : super(repaint: Listenable.merge([ctl.c, ctl.pos]));
@@ -357,6 +387,10 @@ class LiquidPane extends StatelessWidget {
             child: (liquid && blur > 0)
                 ? BackdropFilter(filter: LG.filter(d, blur * (.7 + .3 * k)), child: surface)
                 : surface),
+        if (liquid)
+          Positioned.fill(
+              child: IgnorePointer(
+                  child: CustomPaint(painter: _SheenPainter(shape, d)))),
         if (press != null) Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _GlowPainter(press!, shape, d)))),
         Padding(padding: padding, child: child),
         Positioned.fill(
