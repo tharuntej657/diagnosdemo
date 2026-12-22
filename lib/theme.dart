@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
 class C {
-  static const navy = Color(0xFF34435F), teal = Color(0xFF379E99), cyan = Color(0xFF499DBB);
-  static const violet = Color(0xFF806BC0), ok = Color(0xFF27845A), am = Color(0xFFB97818), rd = Color(0xFFC94E56);
+  static const navy = Color(0xFF14202D), teal = Color(0xFF69D5C9), cyan = Color(0xFF91C8F2);
+  static const violet = Color(0xFFB7A5F5), ok = Color(0xFF56C797), am = Color(0xFFFFC875), rd = Color(0xFFFF858A);
 }
 
 bool isDark(BuildContext c) => Theme.of(c).brightness == Brightness.dark;
-Color ink(BuildContext c) => isDark(c) ? const Color(0xFFEAF2FF) : C.navy;
-Color muted(BuildContext c) => isDark(c) ? const Color(0xFF9FB3CF) : const Color(0xFF5B6B86);
+Color ink(BuildContext c) => isDark(c) ? const Color(0xFFF3F7FC) : C.navy;
+Color muted(BuildContext c) => isDark(c) ? const Color(0xFFB1BECA) : const Color(0xFF5B6B78);
 
 ThemeData buildTheme(Brightness b) {
   final d = b == Brightness.dark;
@@ -16,7 +16,7 @@ ThemeData buildTheme(Brightness b) {
     useMaterial3: true,
     colorScheme: ColorScheme.fromSeed(seedColor: C.teal, brightness: b, primary: d ? C.cyan : C.navy),
   );
-  final fg = d ? const Color(0xFFEAF2FF) : C.navy;
+  final fg = d ? const Color(0xFFF3F7FC) : C.navy;
   // Liquid-glass hairlines (Convx BorderDark / BorderLight)
   final hair = d ? const Color(0x1FFFFFFF) : const Color(0x14000000);
   OutlineInputBorder ob(Color c, [double w = 1]) =>
@@ -28,7 +28,7 @@ ThemeData buildTheme(Brightness b) {
         backgroundColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 0, foregroundColor: fg),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: d ? Colors.white.withOpacity(.07) : Colors.white.withOpacity(.64),
+      fillColor: d ? Colors.white.withOpacity(.07) : Colors.white.withOpacity(.12),
       border: ob(hair),
       enabledBorder: ob(hair),
       focusedBorder: ob(C.teal.withOpacity(.9), 1.6),

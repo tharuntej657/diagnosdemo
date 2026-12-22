@@ -18,7 +18,7 @@ class Member {
 class AppState extends ChangeNotifier {
   int stage = 0; // 0 welcome, 1 auth, 2 app
   String user = 'Tharun', email = 'you@example.com', dateFmt = 'DD/MM/YYYY';
-  ThemeMode theme = ThemeMode.light;
+  ThemeMode theme = ThemeMode.dark;
   bool telugu = false, bio = true, nReport = true, nFamily = true, nSecurity = true;
   // Liquid Glass settings (port of Convx's glass preferences)
   bool liquid = true; // false = cheap solid cards, no backdrop blur (for low-end phones)

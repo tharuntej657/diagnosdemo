@@ -54,16 +54,15 @@ class _W extends State<Welcome> {
                 const SizedBox(height: 10),
                 Center(
                     child: Rise(
-                        child: Container(
-                  width: 124,
-                  height: 124,
+                        child: LiquidPane(
+                  radius: 64,
+                  blur: 0,
                   padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white.withOpacity(.9), width: 2),
-                      boxShadow: [BoxShadow(color: C.teal.withOpacity(.38), blurRadius: 44, offset: const Offset(0, 16))]),
-                  child: ClipOval(child: Image.asset('assets/logo.png', fit: BoxFit.cover)),
+                  child: SizedBox(
+                    width: 112,
+                    height: 112,
+                    child: ClipOval(child: Image.asset('assets/logo.png', fit: BoxFit.cover)),
+                  ),
                 ))),
                 const SizedBox(height: 18),
                 Center(
@@ -128,8 +127,8 @@ class _W extends State<Welcome> {
                                 radius: 18,
                                 blur: 0,
                                 shadow: false,
-                                gradient: LinearGradient(colors: [const Color(0xFF16408F).withOpacity(.92), C.teal.withOpacity(.92)]),
-                                child: SizedBox(width: 52, height: 52, child: Icon(f.$1, color: Colors.white))),
+                                gradient: LinearGradient(colors: [C.cyan.withOpacity(.14), C.violet.withOpacity(.10)]),
+                                child: SizedBox(width: 52, height: 52, child: Icon(f.$1, color: ink(context)))),
                             const SizedBox(width: 14),
                             Expanded(
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -149,8 +148,12 @@ class _W extends State<Welcome> {
                           width: 32,
                           height: 32,
                           alignment: Alignment.center,
-                          decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [Color(0xFF16408F), C.teal])),
-                          child: Text('${k + 1}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(colors: [C.cyan.withOpacity(.14), C.violet.withOpacity(.10)]),
+                            border: Border.all(color: Colors.white.withOpacity(.48)),
+                          ),
+                          child: Text('${k + 1}', style: TextStyle(color: ink(context), fontWeight: FontWeight.w600))),
                       if (k < 3) Expanded(child: Container(width: 2, color: C.teal.withOpacity(.3))),
                     ]),
                     const SizedBox(width: 14),

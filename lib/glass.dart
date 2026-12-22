@@ -41,10 +41,10 @@ class Avatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const g = [
-      [C.navy, C.teal],
-      [C.violet, C.cyan],
-      [C.teal, C.cyan],
-      [Color(0xFF16408F), C.violet]
+      [Color(0xFF5EA9B4), Color(0xFF83D6C8)],
+      [Color(0xFF887BCA), Color(0xFF9BC8E6)],
+      [Color(0xFF4F9F9D), Color(0xFF8BCFC5)],
+      [Color(0xFF586C9C), Color(0xFFA595D9)]
     ];
     final p = g[name.isEmpty ? 0 : name.codeUnitAt(0) % g.length];
     return Container(
@@ -55,15 +55,15 @@ class Avatar extends StatelessWidget {
           shape: BoxShape.circle,
           gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: p),
           border: Border.all(color: Colors.white.withOpacity(.85), width: 1.5),
-          boxShadow: [BoxShadow(color: p.first.withOpacity(.35), blurRadius: 10, offset: const Offset(0, 4))]),
+          boxShadow: [BoxShadow(color: p.first.withOpacity(.22), blurRadius: 8, offset: const Offset(0, 3))]),
       child: Text(name.isEmpty ? '?' : name[0].toUpperCase(),
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: size * .38)),
     );
   }
 }
 
-/// Animated liquid background shared by every screen. Glass needs colour behind it to
-/// refract and saturate, so the blobs are a little richer than before.
+/// Animated liquid background shared by every screen. Clear glass bends these
+/// colors directly, so the background stays visible through every surface.
 /// The animated layer and the page content sit in separate repaint boundaries, so the
 /// 20s colour drift never forces the UI above it to re-record.
 class Backdrop extends StatefulWidget {
@@ -102,8 +102,8 @@ class _BS extends State<Backdrop> with SingleTickerProviderStateMixin {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: d
-                      ? const [Color(0xFF101A32), Color(0xFF192541), Color(0xFF171D38)]
-                      : const [Color(0xFFF6FAFF), Color(0xFFF0ECFC), Color(0xFFEAF7F5)])),
+                      ? const [Color(0xFF0B1219), Color(0xFF111C26), Color(0xFF171923)]
+                      : const [Color(0xFFE5EDF2), Color(0xFFF0EEF5), Color(0xFFE6F1EF)])),
           child: const SizedBox.expand()),
       RepaintBoundary(
         child: AnimatedBuilder(
@@ -111,10 +111,10 @@ class _BS extends State<Backdrop> with SingleTickerProviderStateMixin {
           builder: (_, __) {
             final t = c.value * 2 * pi;
             return Stack(fit: StackFit.expand, children: [
-              blob(sz.width * .12 + sin(t) * 38, sz.height * .12 + cos(t) * 32, sz.width * 1.05, C.cyan, .36),
-              blob(sz.width * .91 + cos(t) * 34, sz.height * .38 + sin(t) * 48, sz.width * .92, C.violet, .34),
-              blob(sz.width * .30 + sin(t + 2) * 42, sz.height * .94 + cos(t) * 26, sz.width * 1.08, C.teal, .36),
-              blob(sz.width * .76 + cos(t + 1) * 36, sz.height * .72 + sin(t + 3) * 32, sz.width * .68, const Color(0xFFEAA9D2), .20),
+              blob(sz.width * .12 + sin(t) * 32, sz.height * .12 + cos(t) * 28, sz.width * .92, C.cyan, .24),
+              blob(sz.width * .91 + cos(t) * 30, sz.height * .38 + sin(t) * 40, sz.width * .86, C.violet, .22),
+              blob(sz.width * .30 + sin(t + 2) * 34, sz.height * .94 + cos(t) * 24, sz.width * .98, C.teal, .23),
+              blob(sz.width * .76 + cos(t + 1) * 28, sz.height * .72 + sin(t + 3) * 28, sz.width * .62, const Color(0xFFEAA9D2), .10),
             ]);
           },
         ),
@@ -156,10 +156,17 @@ class _SP extends CustomPainter {
         Offset(r, r),
         r,
         Paint()
-          ..shader = RadialGradient(center: const Alignment(-.4, -.5), colors: [
-            Colors.white.withOpacity(.9),
-            Colors.white.withOpacity(.25)
-          ]).createShader(box));
+          ..shader = RadialGradient(
+            center: const Alignment(-.38, -.48),
+            radius: .92,
+            colors: [
+              Colors.white.withOpacity(.34),
+              C.cyan.withOpacity(.16),
+              C.violet.withOpacity(.11),
+              const Color(0xFF34445A).withOpacity(.16),
+            ],
+            stops: const [0, .18, .58, 1],
+          ).createShader(box));
     c.save();
     c.clipPath(Path()..addOval(box));
     for (final k in [0, 1]) {
@@ -175,19 +182,46 @@ class _SP extends CustomPainter {
             ..shader = LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: k == 0 ? [C.cyan, C.navy] : [C.teal.withOpacity(.55), C.violet.withOpacity(.55)])
+                    colors: k == 0
+                        ? [C.cyan.withOpacity(.18), C.navy.withOpacity(.08)]
+                        : [C.teal.withOpacity(.10), C.violet.withOpacity(.12)])
                 .createShader(box));
     }
+    final glintX = s.width * (.3 + .32 * (.5 + .5 * sin(t * 2 * pi)));
+    c.save();
+    c.translate(glintX, s.height * .25);
+    c.rotate(-.30);
+    c.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: s.width * .35, height: s.height * .09),
+      Paint()..color = Colors.white.withOpacity(.42),
+    );
+    c.restore();
     c.restore();
     c.drawCircle(
         Offset(r, r),
         r - 1,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5
-          ..color = Colors.white.withOpacity(.9));
-    c.drawOval(Rect.fromLTWH(s.width * .18, s.height * .08, s.width * .42, s.height * .22),
-        Paint()..color = Colors.white.withOpacity(.55));
+          ..strokeWidth = 1.6
+          ..shader = SweepGradient(
+            transform: GradientRotation(t * 2 * pi),
+            colors: [
+              Colors.white.withOpacity(.82),
+              C.cyan.withOpacity(.58),
+              Colors.white.withOpacity(.22),
+              C.violet.withOpacity(.52),
+              Colors.white.withOpacity(.82),
+            ],
+            stops: const [0, .26, .5, .76, 1],
+          ).createShader(box));
+    c.drawCircle(
+      Offset(r, r),
+      r - 5,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = .7
+        ..color = Colors.white.withOpacity(.20),
+    );
   }
 
   @override
@@ -212,13 +246,17 @@ class _RS extends State<Rise> {
     });
   }
 
-  // Slide only: fading would sandbox the glass children and drop their backdrop blur.
   @override
   Widget build(BuildContext context) => AnimatedSlide(
       offset: on ? Offset.zero : const Offset(0, .10),
       duration: const Duration(milliseconds: 800),
       curve: Curves.easeOutCubic,
-      child: widget.child);
+      child: AnimatedOpacity(
+        opacity: on ? 1 : 0,
+        duration: const Duration(milliseconds: 650),
+        curve: Curves.easeOutCubic,
+        child: widget.child,
+      ));
 }
 
 /// Option pills: clear glass at rest, tinted liquid glass when selected.
@@ -244,7 +282,7 @@ class Chips extends StatelessWidget {
                 shadow: false,
                 press: ctl,
                 rim: on ? 1 : .7,
-                gradient: on ? LinearGradient(colors: [C.teal.withOpacity(.36), C.cyan.withOpacity(.20)]) : null,
+                gradient: on ? LinearGradient(colors: [C.teal.withOpacity(.12), C.cyan.withOpacity(.07)]) : null,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 child: Text(labels[k],
                     style: TextStyle(fontSize: 13.5, fontWeight: on ? FontWeight.w700 : FontWeight.w500, color: on ? LG.accent(isDark(c)) : ink(c))),
