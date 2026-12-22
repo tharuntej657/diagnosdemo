@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -156,7 +156,7 @@ class _S extends State<Shell> with SingleTickerProviderStateMixin {
         children: [
           const SizedBox(height: 8),
           if (col)
-            const Icon(Icons.blur_circular_rounded, color: C.teal, size: 30)
+            logo(size: 36)
           else
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -278,7 +278,7 @@ class _S extends State<Shell> with SingleTickerProviderStateMixin {
           SettingsPage(),
         ],
       );
-      // Slide (not fade) on tab change: an opacity layer would sandbox the glass and blank its backdrop blur.
+      // Slide on tab change so the glass retains its live backdrop refraction.
       final animated = AnimatedBuilder(
         animation: fade,
         child: pages,

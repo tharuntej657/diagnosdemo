@@ -66,7 +66,7 @@ class Tilt {
 class LG {
   /// Clear glass keeps the scene legible; only the bevel and reflections tint it.
   static Color base(bool d) => d ? Colors.white : const Color(0xFF34445A);
-  static double baseOpacity(bool d) => d ? .012 : .008;
+  static double baseOpacity() => 0;
   static Color puck(bool d) => d ? Colors.white : const Color(0xFF26384B);
   static Color shadow(bool d) =>
       d ? const Color(0x30000000) : const Color(0x140C1A28);
@@ -389,10 +389,7 @@ class LiquidPane extends StatelessWidget {
     );
     final k = LG.k();
     final base = LG.base(d);
-    final a = ((strong ? (d ? .018 : .015) : LG.baseOpacity(d)) * k).clamp(
-      0.0,
-      .04,
-    );
+    final a = LG.baseOpacity() * k;
     const fallbackFill = Colors.transparent;
 
     Decoration deco;
