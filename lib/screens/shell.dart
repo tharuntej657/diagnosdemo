@@ -1,5 +1,4 @@
- import 'dart:math' as math;
-
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../glass.dart';
@@ -386,61 +385,46 @@ class Overview extends StatelessWidget {
         ),
         sec(c, 'Family'),
         if (app.members.isEmpty)
-          Empty(
-            Icons.groups_2_outlined,
-            'Start organizing your family\'s health records.',
-            'Add Family Member',
-            () => go(2),
-          )
+          Empty(Icons.groups_2_outlined, 'Start organizing your family\'s health records.', 'Add Family Member', () => go(2))
         else
           Glass(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  height: _FamilyOrbitLayout.height,
-                  child: CustomMultiChildLayout(
-                    delegate: _FamilyOrbitLayout(app.members.length),
-                    children: [
-                      LayoutId(
-                        id: _FamilyOrbitLayout.rings,
-                        child: CustomPaint(
-                          painter: _FamilyOrbitPainter(isDark(c)),
-                          child: const SizedBox.expand(),
-                        ),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              SizedBox(
+                height: _FamilyOrbitLayout.height,
+                child: CustomMultiChildLayout(
+                  delegate: _FamilyOrbitLayout(app.members.length),
+                  children: [
+                    LayoutId(
+                      id: _FamilyOrbitLayout.rings,
+                      child: CustomPaint(
+                        painter: _FamilyOrbitPainter(isDark(c)),
+                        child: const SizedBox.expand(),
                       ),
+                    ),
+                    LayoutId(
+                      id: _FamilyOrbitLayout.center,
+                      child: _FamilyOrbitCenter(count: app.members.length),
+                    ),
+                    for (var k = 0; k < app.members.length; k++)
                       LayoutId(
-                        id: _FamilyOrbitLayout.center,
-                        child: _FamilyOrbitCenter(count: app.members.length),
-                      ),
-                      for (var k = 0; k < app.members.length; k++)
-                        LayoutId(
-                          id: k,
-                          child: Semantics(
-                            button: true,
-                            label:
-                                'Open ${app.members[k].name}\'s family health vault',
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () => go(2),
-                              child: _FamilyOrbitMember(app.members[k]),
-                            ),
+                        id: k,
+                        child: Semantics(
+                          button: true,
+                          label: 'Open ${app.members[k].name}\'s family health vault',
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => go(2),
+                            child: _FamilyOrbitMember(app.members[k]),
                           ),
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                GBtn(
-                  'Manage family profiles',
-                  () => go(2),
-                  ghost: true,
-                  small: true,
-                  icon: Icons.groups_2_outlined,
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 2),
+              GBtn('Manage family profiles', () => go(2), ghost: true, small: true, icon: Icons.groups_2_outlined),
+            ]),
           ),
         sec(c, 'Recent reports'),
         if (recent.isEmpty)
@@ -546,33 +530,26 @@ class _FamilyOrbitMember extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: 84,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        LiquidPane(
-          radius: 28,
-          blur: 0,
-          shadow: false,
-          fill: Colors.white.withOpacity(.12),
-          padding: const EdgeInsets.all(4),
-          child: Avatar(member.name, size: 40),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          member.name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: ink(context),
+        width: 84,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          LiquidPane(
+            radius: 28,
+            blur: 0,
+            shadow: false,
+            fill: isDark(context) ? Colors.white.withOpacity(.10) : Colors.white.withOpacity(.72),
+            padding: const EdgeInsets.all(4),
+            child: Avatar(member.name, size: 40),
           ),
-        ),
-      ],
-    ),
-  );
+          const SizedBox(height: 4),
+          Text(
+            member.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: ink(context)),
+          ),
+        ]),
+      );
 }
 
 class _FamilyOrbitCenter extends StatelessWidget {
@@ -581,43 +558,29 @@ class _FamilyOrbitCenter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LiquidPane(
-    radius: 44,
-    blur: 0,
-    shadow: false,
-    gradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [
-        C.teal.withOpacity(isDark(context) ? .14 : .10),
-        C.violet.withOpacity(isDark(context) ? .10 : .07),
-      ],
-    ),
-    padding: const EdgeInsets.all(4),
-    child: SizedBox(
-      width: 84,
-      height: 84,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.favorite_rounded, size: 21, color: C.rd.withOpacity(.88)),
-          const SizedBox(height: 3),
-          Text(
-            '$count',
-            style: TextStyle(
-              fontSize: 19,
-              height: 1,
-              fontWeight: FontWeight.w700,
-              color: ink(context),
-            ),
-          ),
-          Text(
-            'profiles',
-            style: TextStyle(fontSize: 10, color: muted(context)),
-          ),
-        ],
-      ),
-    ),
-  );
+        radius: 44,
+        blur: 0,
+        shadow: false,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            C.teal.withOpacity(isDark(context) ? .26 : .18),
+            C.violet.withOpacity(isDark(context) ? .20 : .12),
+          ],
+        ),
+        padding: const EdgeInsets.all(4),
+        child: SizedBox(
+          width: 84,
+          height: 84,
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(Icons.favorite_rounded, size: 21, color: C.rd.withOpacity(.88)),
+            const SizedBox(height: 3),
+            Text('$count', style: TextStyle(fontSize: 19, height: 1, fontWeight: FontWeight.w700, color: ink(context))),
+            Text('profiles', style: TextStyle(fontSize: 10, color: muted(context))),
+          ]),
+        ),
+      );
 }
 
 class _FamilyOrbitLayout extends MultiChildLayoutDelegate {
@@ -635,33 +598,23 @@ class _FamilyOrbitLayout extends MultiChildLayoutDelegate {
     const centerSize = Size(92, 92);
     layoutChild(center, BoxConstraints.tight(centerSize));
     final centerPoint = Offset(size.width / 2, size.height / 2);
-    positionChild(
-      center,
-      centerPoint - Offset(centerSize.width / 2, centerSize.height / 2),
-    );
+    positionChild(center, centerPoint - Offset(centerSize.width / 2, centerSize.height / 2));
 
     final radiusX = math.min((size.width - 84) / 2, 142.0).clamp(0.0, 142.0);
     const radiusY = 82.0;
     for (var i = 0; i < memberCount; i++) {
-      final childSize = layoutChild(
-        i,
-        const BoxConstraints(maxWidth: 84, maxHeight: 76),
-      );
+      final childSize = layoutChild(i, const BoxConstraints(maxWidth: 84, maxHeight: 76));
       final angle = -math.pi / 2 + 2 * math.pi * i / memberCount;
       final point = Offset(
         centerPoint.dx + math.cos(angle) * radiusX,
         centerPoint.dy + math.sin(angle) * radiusY,
       );
-      positionChild(
-        i,
-        point - Offset(childSize.width / 2, childSize.height / 2),
-      );
+      positionChild(i, point - Offset(childSize.width / 2, childSize.height / 2));
     }
   }
 
   @override
-  bool shouldRelayout(covariant _FamilyOrbitLayout oldDelegate) =>
-      oldDelegate.memberCount != memberCount;
+  bool shouldRelayout(covariant _FamilyOrbitLayout oldDelegate) => oldDelegate.memberCount != memberCount;
 }
 
 class _FamilyOrbitPainter extends CustomPainter {
@@ -673,9 +626,7 @@ class _FamilyOrbitPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radiusX = math.min((size.width - 84) / 2, 142.0).clamp(0.0, 142.0);
     final radiusY = 82.0;
-    final color = (dark ? Colors.white : C.violet).withOpacity(
-      dark ? .10 : .13,
-    );
+    final color = (dark ? Colors.white : C.violet).withOpacity(dark ? .10 : .13);
     final stroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
@@ -685,17 +636,11 @@ class _FamilyOrbitPainter extends CustomPainter {
       stroke,
     );
     canvas.drawOval(
-      Rect.fromCenter(
-        center: center,
-        width: radiusX * 1.48,
-        height: radiusY * 1.48,
-      ),
-      stroke
-        ..color = (dark ? Colors.white : C.cyan).withOpacity(dark ? .06 : .08),
+      Rect.fromCenter(center: center, width: radiusX * 1.48, height: radiusY * 1.48),
+      stroke..color = (dark ? Colors.white : C.cyan).withOpacity(dark ? .06 : .08),
     );
   }
 
   @override
-  bool shouldRepaint(covariant _FamilyOrbitPainter oldDelegate) =>
-      oldDelegate.dark != dark;
+  bool shouldRepaint(covariant _FamilyOrbitPainter oldDelegate) => oldDelegate.dark != dark;
 }

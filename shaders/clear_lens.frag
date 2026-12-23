@@ -12,18 +12,10 @@ void main() {
   uv.y = 1.0 - uv.y;
 #endif
 
-  vec2 centered = uv * 2.0 - 1.0;
+  vec2 centered = (uv - 0.5) * 2.0;
   float edge_distance = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
-  float edge = 1.0 - smoothstep(0.025, 0.38, edge_distance);
-  vec2 bend = -centered * (0.008 * edge);
-  vec2 fringe = centered * (0.0017 * edge);
+  float curvature = 1.0 - smoothstep(0.02, 0.38, edge_distance);
+  vec2 refracted_uv = uv - centered * (0.008 * curvature);
 
-  vec2 base_uv = clamp(uv + bend, vec2(0.001), vec2(0.999));
-  vec2 red_uv = clamp(base_uv + fringe, vec2(0.001), vec2(0.999));
-  vec2 blue_uv = clamp(base_uv - fringe, vec2(0.001), vec2(0.999));
-
-  vec4 base = texture(u_texture, base_uv);
-  float red = texture(u_texture, red_uv).r;
-  float blue = texture(u_texture, blue_uv).b;
-  frag_color = vec4(red, base.g, blue, base.a);
+  frag_color = texture(u_texture, clamp(refracted_uv, vec2(0.001), vec2(0.999)));
 }

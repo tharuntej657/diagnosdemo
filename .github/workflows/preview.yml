@@ -1,0 +1,27 @@
+name: Live preview (web)
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [gh-pages]
+permissions:
+  contents: write
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Generate web platform folder (keeps our lib/ and pubspec.yaml)
+        run: |
+          cp -r lib /tmp/lib && cp pubspec.yaml /tmp/pubspec.yaml
+          flutter create --platforms=web --org in.diagnospherex --project-name diagnospherex .
+          rm -rf lib test && cp -r /tmp/lib lib && cp /tmp/pubspec.yaml pubspec.yaml
+      - run: flutter pub get
+      - run: flutter build web --release --base-href "/${{ github.event.repository.name }}/${{ github.ref_name }}/"
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: build/web
+          destination_dir: ${{ github.ref_name }}
+          keep_files: true

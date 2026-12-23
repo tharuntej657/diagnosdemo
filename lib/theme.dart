@@ -1,22 +1,29 @@
 import 'package:flutter/material.dart';
 
 class C {
-  static const navy = Color(0xFF14202D), teal = Color(0xFF69D5C9), cyan = Color(0xFF91C8F2);
-  static const violet = Color(0xFFB7A5F5), ok = Color(0xFF56C797), am = Color(0xFFFFC875), rd = Color(0xFFFF858A);
+  static const navy = Color(0xFF172333), teal = Color(0xFF35B8A8), cyan = Color(0xFF648FE8);
+  static const violet = Color(0xFF9885E9), ok = Color(0xFF27845A), am = Color(0xFFB97818), rd = Color(0xFFC94E56);
 }
 
 bool isDark(BuildContext c) => Theme.of(c).brightness == Brightness.dark;
-Color ink(BuildContext c) => isDark(c) ? const Color(0xFFF3F7FC) : C.navy;
-Color muted(BuildContext c) => isDark(c) ? const Color(0xFFB1BECA) : const Color(0xFF5B6B78);
+Color ink(BuildContext c) => isDark(c) ? const Color(0xFFF2F6FA) : C.navy;
+Color muted(BuildContext c) => isDark(c) ? const Color(0xFFA9B7C6) : const Color(0xFF687586);
 
 ThemeData buildTheme(Brightness b) {
   final d = b == Brightness.dark;
+  const darkTeal = Color(0xFF65D5C4);
+  const accessibleTeal = Color(0xFF0B7770);
   final base = ThemeData(
     brightness: b,
     useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(seedColor: C.teal, brightness: b, primary: d ? C.cyan : C.navy),
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: d ? darkTeal : C.teal,
+      brightness: b,
+      primary: d ? darkTeal : C.teal,
+      surface: d ? const Color(0xFF293847) : Colors.white,
+    ),
   );
-  final fg = d ? const Color(0xFFF3F7FC) : C.navy;
+  final fg = d ? const Color(0xFFF2F6FA) : C.navy;
   // Liquid-glass hairlines (Convx BorderDark / BorderLight)
   final hair = d ? const Color(0x1FFFFFFF) : const Color(0x14000000);
   OutlineInputBorder ob(Color c, [double w = 1]) =>
@@ -28,7 +35,7 @@ ThemeData buildTheme(Brightness b) {
         backgroundColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 0, foregroundColor: fg),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: d ? Colors.white.withOpacity(.07) : Colors.white.withOpacity(.12),
+      fillColor: d ? Colors.white.withOpacity(.07) : Colors.white.withOpacity(.62),
       border: ob(hair),
       enabledBorder: ob(hair),
       focusedBorder: ob(C.teal.withOpacity(.9), 1.6),
@@ -42,7 +49,7 @@ ThemeData buildTheme(Brightness b) {
       checkColor: const WidgetStatePropertyAll(Colors.white),
       side: BorderSide(color: muted0(d), width: 1.4),
     ),
-    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: d ? C.cyan : C.teal)),
+    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: d ? const Color(0xFF91B5F5) : accessibleTeal)),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
   );
 }

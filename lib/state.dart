@@ -18,12 +18,15 @@ class Member {
 class AppState extends ChangeNotifier {
   int stage = 0; // 0 welcome, 1 auth, 2 app
   String user = 'Tharun', email = 'you@example.com', dateFmt = 'DD/MM/YYYY';
-  ThemeMode theme = ThemeMode.dark;
+  ThemeMode theme = ThemeMode.light;
   bool telugu = false, bio = true, nReport = true, nFamily = true, nSecurity = true;
   // Liquid Glass settings (port of Convx's glass preferences)
   bool liquid = true; // false = cheap solid cards, no backdrop blur (for low-end phones)
   bool tiltLight = true; // specular highlight follows device tilt
   double glass = .5; // glass intensity 0..1
+  // Retained for the web-only design tuner.
+  double blurK = 1, radiusK = 1, satK = 1;
+  int device = 0;
   final Map<String, bool> access = {};
   final List<Member> members = [
     Member('Ravi', 58, 'Male', 'Father', [

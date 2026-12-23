@@ -154,23 +154,25 @@ class _BS extends State<Backdrop> with SingleTickerProviderStateMixin {
       children: [
         DecoratedBox(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: d
-                  ? const [
-                      Color(0xFF0B1219),
-                      Color(0xFF111C26),
-                      Color(0xFF171923),
-                    ]
-                  : const [
-                      Color(0xFFE5EDF2),
-                      Color(0xFFF0EEF5),
-                      Color(0xFFE6F1EF),
-                    ],
-            ),
-          ),
-          child: const SizedBox.expand(),
+              gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: d
+                          ? const [Color(0xFF18232F), Color(0xFF202D3B), Color(0xFF293847)]
+                          : const [Color(0xFFF5F7FA), Color(0xFFEDF2F7), Color(0xFFF0EDFA)])),
+          child: const SizedBox.expand()),
+      RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: c,
+          builder: (_, __) {
+            final t = c.value * 2 * pi;
+            return Stack(fit: StackFit.expand, children: [
+              blob(sz.width * .12 + sin(t) * 24, sz.height * .12 + cos(t) * 20, sz.width * 1.05, d ? C.cyan : const Color(0xFFE7F0FA), .12),
+              blob(sz.width * .91 + cos(t) * 24, sz.height * .38 + sin(t) * 28, sz.width * .92, d ? C.violet : const Color(0xFFF0EDFA), .10),
+              blob(sz.width * .30 + sin(t + 2) * 26, sz.height * .94 + cos(t) * 18, sz.width * 1.08, d ? C.teal : const Color(0xFFE8F5F0), .12),
+              blob(sz.width * .76 + cos(t + 1) * 20, sz.height * .72 + sin(t + 3) * 22, sz.width * .68, C.violet, .035),
+            ]);
+          },
         ),
         RepaintBoundary(
           child: AnimatedBuilder(
