@@ -13,7 +13,7 @@
 
 import 'dart:async';
 import 'dart:math';
-import 'dart:ui' show ImageFilter, ColorFilter, MaskFilter, BlurStyle, PathOperation;
+import 'dart:ui' show FragmentProgram, FragmentShader, ImageFilter, ColorFilter, MaskFilter, BlurStyle, PathOperation;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
@@ -58,13 +58,13 @@ class Tilt {
 // ───────────────────────── design tokens (port of GlassTintTokens) ─────────────────────────
 
 class LG {
-  /// Base of a live glass surface: a white lift in dark, #F5F5F7 in light.
-  static Color base(bool d) => d ? Colors.white : const Color(0xFFF5F5F7);
-  static double baseOpacity(bool d) => d ? .15 : .40;
+  /// A neutral white tint whose opacity is adjusted for each theme.
+  static Color base() => Colors.white;
+  static double baseOpacity(bool d) => d ? .10 : .38;
   static Color puck(bool d) => d ? const Color(0xFF2E2E2E) : const Color(0xFFD1D1D1);
   static Color shadow(bool d) => d ? const Color(0x59000000) : const Color(0x1F000000);
-  static double saturation(bool d) => 1 + ((d ? 1.70 : 1.50) - 1) * app.satK;
-  static Color accent(bool d) => d ? const Color(0xFF3DD9D2) : const Color(0xFF0A9A94);
+  static double saturation(bool d) => d ? 1.08 : 1.04;
+  static Color accent(bool d) => d ? const Color(0xFF65D5C4) : const Color(0xFF0B7770);
   static Color trackOff(bool d) => d ? const Color(0xFF787880).withOpacity(.36) : const Color(0xFF787878).withOpacity(.20);
 
   /// Glass intensity (0..1 slider) -> opacity multiplier 0.6 .. 1.4
@@ -85,6 +85,27 @@ class LG {
         outer: ColorFilter.matrix(satMatrix(saturation(d))),
         inner: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
       );
+}
+
+Future<FragmentProgram>? _clearLensProgram;
+
+Future<FragmentProgram> _loadClearLensProgram() =>
+    _clearLensProgram ??= _createClearLensProgram();
+
+Future<FragmentProgram> _createClearLensProgram() async {
+  try {
+    return await FragmentProgram.fromAsset('shaders/clear_lens.frag');
+  } on Object catch (error, stackTrace) {
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: error,
+        stack: stackTrace,
+        library: 'liquid glass',
+        context: ErrorDescription('while loading the clear-lens refraction shader'),
+      ),
+    );
+    rethrow;
+  }
 }
 
 // ───────────────────────── press physics ─────────────────────────
@@ -237,6 +258,36 @@ class _RimPainter extends CustomPainter {
       o.dark != dark || o.strength != strength || o.fancy != fancy || o.tilt != tilt || o.shape != shape;
 }
 
+/// A broad, soft reflection makes the frosted surface read as curved glass.
+class _SheenPainter extends CustomPainter {
+  const _SheenPainter(this.shape, this.dark);
+  final ShapeBorder shape;
+  final bool dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final rect = Offset.zero & size;
+    canvas.drawPath(
+      shape.getOuterPath(rect),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withOpacity(dark ? .13 : .24),
+            Colors.white.withOpacity(dark ? .045 : .09),
+            Colors.white.withOpacity(0),
+          ],
+          stops: const [0, .28, 1],
+        ).createShader(rect),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _SheenPainter old) => old.shape != shape || old.dark != dark;
+}
+
 /// Pointer-following highlight (Convx InteractiveHighlight).
 class _GlowPainter extends CustomPainter {
   _GlowPainter(this.ctl, this.shape, this.dark) : super(repaint: Listenable.merge([ctl.c, ctl.pos]));
@@ -323,9 +374,9 @@ class LiquidPane extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = isDark(context);
     final liquid = app.liquid;
-    final shape = RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(radius * app.radiusK));
+    final shape = RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(radius));
     final k = LG.k();
-    final base = LG.base(d);
+    final base = LG.base();
     final a = ((strong ? (d ? .30 : .62) : LG.baseOpacity(d)) * k).clamp(0.0, 1.0);
 
     Decoration deco;
@@ -355,8 +406,15 @@ class LiquidPane extends StatelessWidget {
       child: Stack(fit: StackFit.passthrough, children: [
         Positioned.fill(
             child: (liquid && blur > 0)
-                ? BackdropFilter(filter: LG.filter(d, blur * (.7 + .3 * k) * app.blurK), child: surface)
+                ? _ClearLensBackdrop(
+                    fallback: LG.filter(d, blur * (.7 + .3 * k)),
+                    child: surface,
+                  )
                 : surface),
+        if (liquid)
+          Positioned.fill(
+              child: IgnorePointer(
+                  child: CustomPaint(painter: _SheenPainter(shape, d)))),
         if (press != null) Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _GlowPainter(press!, shape, d)))),
         Padding(padding: padding, child: child),
         Positioned.fill(
@@ -369,6 +427,70 @@ class LiquidPane extends StatelessWidget {
     return CustomPaint(
         painter: _ShadowPainter(shape, shadowColor ?? LG.shadow(d), d ? 24 : 16, d ? 8 : 5),
         child: core);
+  }
+}
+
+class _ClearLensBackdrop extends StatefulWidget {
+  const _ClearLensBackdrop({required this.child, required this.fallback});
+  final Widget child;
+  final ImageFilter fallback;
+
+  @override
+  State<_ClearLensBackdrop> createState() => _ClearLensBackdropState();
+}
+
+class _ClearLensBackdropState extends State<_ClearLensBackdrop> {
+  FragmentShader? _shader;
+  late final Future<FragmentShader> _shaderFuture = _loadShader();
+
+  Future<FragmentShader> _loadShader() async {
+    final program = await _loadClearLensProgram();
+    late final FragmentShader shader;
+    try {
+      shader = program.fragmentShader();
+    } on Object catch (error, stackTrace) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stackTrace,
+          library: 'liquid glass',
+          context: ErrorDescription('while creating the clear-lens fragment shader'),
+        ),
+      );
+      rethrow;
+    }
+    if (mounted) {
+      _shader = shader;
+    } else {
+      shader.dispose();
+    }
+    return shader;
+  }
+
+  @override
+  void dispose() {
+    _shader?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!ImageFilter.isShaderFilterSupported) {
+      return BackdropFilter(filter: widget.fallback, child: widget.child);
+    }
+    return FutureBuilder<FragmentShader>(
+      future: _shaderFuture,
+      builder: (context, snapshot) {
+        final shader = snapshot.data;
+        if (shader == null) {
+          return BackdropFilter(filter: widget.fallback, child: widget.child);
+        }
+        return BackdropFilter(
+          filter: ImageFilter.shader(shader, filterQuality: FilterQuality.medium),
+          child: widget.child,
+        );
+      },
+    );
   }
 }
 

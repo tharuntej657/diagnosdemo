@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'dev.dart';
 import 'glass.dart';
 import 'screens/auth.dart';
 import 'screens/shell.dart';
@@ -29,15 +28,13 @@ class DxApp extends StatelessWidget {
           themeMode: app.theme,
           builder: (c, child) {
             final dark = Theme.of(c).brightness == Brightness.dark;
-            return PhoneFrame(
-              child: AnnotatedRegion<SystemUiOverlayStyle>(
-                value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
-                  statusBarColor: Colors.transparent,
-                  systemNavigationBarColor: Colors.transparent,
-                  systemNavigationBarContrastEnforced: false,
-                ),
-                child: Backdrop(child: child),
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
+                statusBarColor: Colors.transparent,
+                systemNavigationBarColor: Colors.transparent,
+                systemNavigationBarContrastEnforced: false,
               ),
+              child: Backdrop(child: child),
             );
           },
           home: AnimatedSwitcher(
