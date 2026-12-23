@@ -1,57 +1,55 @@
 import 'package:flutter/material.dart';
 
+/// DiagnoSphereX visual tokens. Light mode is deliberately the default.
 class C {
-  static const navy = Color(0xFF172333), teal = Color(0xFF35B8A8), cyan = Color(0xFF648FE8);
-  static const violet = Color(0xFF9885E9), ok = Color(0xFF27845A), am = Color(0xFFB97818), rd = Color(0xFFC94E56);
+  static const Color navy = Color(0xFF17243B);
+  static const Color teal = Color(0xFF168F91);
+  static const Color cyan = Color(0xFF55C9D5);
+  static const Color violet = Color(0xFF8B7CE8);
+  static const Color ok = Color(0xFF239B78);
+  static const Color am = Color(0xFFD49A35);
+  static const Color rd = Color(0xFFD85D68);
 }
 
 bool isDark(BuildContext c) => Theme.of(c).brightness == Brightness.dark;
-Color ink(BuildContext c) => isDark(c) ? const Color(0xFFF2F6FA) : C.navy;
-Color muted(BuildContext c) => isDark(c) ? const Color(0xFFA9B7C6) : const Color(0xFF687586);
+Color ink(BuildContext c) => isDark(c) ? const Color(0xFFF3F5FA) : const Color(0xFF202B42);
+Color muted(BuildContext c) => isDark(c) ? const Color(0xFFADB7C8) : const Color(0xFF758198);
 
-ThemeData buildTheme(Brightness b) {
-  final d = b == Brightness.dark;
-  const darkTeal = Color(0xFF65D5C4);
-  const accessibleTeal = Color(0xFF0B7770);
-  final base = ThemeData(
-    brightness: b,
-    useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: d ? darkTeal : C.teal,
-      brightness: b,
-      primary: d ? darkTeal : C.teal,
-      surface: d ? const Color(0xFF293847) : Colors.white,
-    ),
+ThemeData buildTheme(Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  final scheme = ColorScheme.fromSeed(
+    seedColor: C.teal,
+    brightness: brightness,
+    primary: dark ? const Color(0xFF72D5CC) : C.teal,
+    secondary: C.violet,
+    surface: dark ? const Color(0xFF172033) : const Color(0xFFF9FAFE),
   );
-  final fg = d ? const Color(0xFFF2F6FA) : C.navy;
-  // Liquid-glass hairlines (Convx BorderDark / BorderLight)
-  final hair = d ? const Color(0x1FFFFFFF) : const Color(0x14000000);
-  OutlineInputBorder ob(Color c, [double w = 1]) =>
-      OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide(color: c, width: w));
+  final base = ThemeData(
+    useMaterial3: true,
+    brightness: brightness,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: dark ? const Color(0xFF101827) : const Color(0xFFF4F6FC),
+    fontFamily: 'Roboto',
+  );
   return base.copyWith(
-    scaffoldBackgroundColor: Colors.transparent,
-    textTheme: base.textTheme.apply(bodyColor: fg, displayColor: fg),
+    textTheme: base.textTheme.apply(
+      bodyColor: dark ? const Color(0xFFF3F5FA) : const Color(0xFF202B42),
+      displayColor: dark ? const Color(0xFFF3F5FA) : const Color(0xFF202B42),
+    ),
     appBarTheme: AppBarTheme(
-        backgroundColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 0, foregroundColor: fg),
+      backgroundColor: Colors.transparent,
+      foregroundColor: inkFrom(dark),
+      elevation: 0,
+      centerTitle: false,
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: d ? Colors.white.withOpacity(.07) : Colors.white.withOpacity(.62),
-      border: ob(hair),
-      enabledBorder: ob(hair),
-      focusedBorder: ob(C.teal.withOpacity(.9), 1.6),
-      errorBorder: ob(C.rd.withOpacity(.8)),
-      focusedErrorBorder: ob(C.rd, 1.6),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      fillColor: dark ? Colors.white.withOpacity(.055) : Colors.white.withOpacity(.72),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: dark ? Colors.white24 : const Color(0xFFDCE3EF))),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: dark ? Colors.white24 : const Color(0xFFDCE3EF))),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: const BorderSide(color: C.teal, width: 1.5)),
     ),
-    checkboxTheme: CheckboxThemeData(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
-      fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? C.teal : Colors.transparent),
-      checkColor: const WidgetStatePropertyAll(Colors.white),
-      side: BorderSide(color: muted0(d), width: 1.4),
-    ),
-    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: d ? const Color(0xFF91B5F5) : accessibleTeal)),
-    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
   );
 }
-
-Color muted0(bool d) => d ? const Color(0xFF9FB3CF) : const Color(0xFF5B6B86);
+Color inkFrom(bool dark) => dark ? const Color(0xFFF3F5FA) : const Color(0xFF202B42);
