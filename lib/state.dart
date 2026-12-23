@@ -24,6 +24,9 @@ class AppState extends ChangeNotifier {
   bool liquid = true; // false = cheap solid cards, no backdrop blur (for low-end phones)
   bool tiltLight = true; // specular highlight follows device tilt
   double glass = .5; // glass intensity 0..1
+  // Retained for the web-only design tuner.
+  double blurK = 1, radiusK = 1, satK = 1;
+  int device = 0;
   final Map<String, bool> access = {};
   final List<Member> members = [
     Member('Ravi', 58, 'Male', 'Father', [

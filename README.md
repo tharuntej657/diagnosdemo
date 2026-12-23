@@ -1,24 +1,26 @@
-# DiagnoSphereX — Liquid Glass UI (v1.1.0)
+# DiagnoSphereX — Clear Liquid Glass UI (v1.1.0)
 
-Flutter app with light appearance by default, optional dark/system themes, clear-glass refraction on Impeller, and an adaptive blur fallback.
+Flutter app with light appearance by default, optional dark/system themes, clear-glass refraction on Impeller, and an interactive lens introduction.
 
 ## Build the APK
-1. Replace the contents of your GitHub repo with this folder (keep the hidden `.github` folder).
+1. Keep the repository's `.github` folder when updating the source.
 2. Actions → **Build Android APK** → Run workflow (≈6–8 min). Download `DiagnoSphereX-apk`.
-3. Optional: push a tag like `v1.1.0` and the APK is attached to a GitHub Release automatically.
+3. Optionally push a tag such as `v1.1.0` to attach the APK to a GitHub Release.
 
-Locally: `flutter create --platforms=android --org in.diagnospherex --project-name diagnospherex .` then `flutter pub get && flutter build apk --release` (restore `lib/` and `pubspec.yaml` if `create` overwrites them).
+Locally, run `flutter create --platforms=android --org in.diagnospherex --project-name diagnospherex .` if the Android platform folder is missing, then run `flutter pub get`, `dart run flutter_launcher_icons`, and `flutter build apk --release`. Restore `lib/` and `pubspec.yaml` if `flutter create` overwrites them.
 
 ## What changed
-- `lib/liquid.dart`: the glass engine — Impeller refraction with a non-Impeller blur fallback, superellipse corners, specular edge highlight lit by device tilt, inner lens glow, spring press physics, pointer-following highlight.
-- `shaders/clear_lens.frag`: subtly bends the live backdrop at the glass edge without RGB separation or duplicated-looking text.
+- `lib/liquid.dart`: reusable glass surfaces with Impeller refraction, a blur fallback, soft edge reflections, spring press physics, and pointer-following highlights.
+- `shaders/clear_lens.frag`: subtly bends the backdrop without RGB channel separation or duplicated-looking text.
+- `shaders/liquid_lens.frag`: powers the welcome lens with curved magnification, touch deformation, elastic ripples, and restrained spectral edge lighting.
+- The welcome experience introduces the brand through an interactive lens and continues into the existing sign-in flow. The Android launcher icon uses the original `assets/logo.png`.
 - Settings → **Theme**: Light (default), Dark, or System. Theme changes apply immediately.
-- Floating **LiquidTabBar** with a draggable puck (icons recolour inside it), glass top bar, glass sidebar (tablet), glass avatar menu.
-- **LiquidToggle**, **LiquidSlider**, **LiquidSegmented** (sliding puck), glass buttons/chips/pills/progress, glass dialogs, bottom sheets, toasts, text fields.
-- Settings → **Liquid Glass**: effects on/off (battery saver), tilt highlight, glass intensity.
-- Page/route transitions slide instead of fade (a fade layer would blank the glass blur).
-- Edge-to-edge system bars; repaint boundaries so the drifting background doesn't repaint the UI.
+- Floating **LiquidTabBar** with a draggable puck, glass top bar, tablet sidebar, and avatar menu.
+- **LiquidToggle**, **LiquidSlider**, **LiquidSegmented**, glass buttons, dialogs, bottom sheets, toasts, and text fields.
+- Settings → **Clear Lens Effects**: refraction on/off, tilt highlights, and reflection intensity.
+- Page transitions use restrained motion to preserve the live backdrop effect.
+- Edge-to-edge system bars and repaint boundaries keep the drifting background from repainting the full UI.
 
 Authentication, document uploads, and report analysis remain demo-only because this project has no configured backend or Google/Apple identity providers. The authentication screen warns users not to enter real credentials; its demo action only opens local sample data. No provider buttons are shown until real integrations are configured.
 
-Glass tokens come from Convx's `GlassTintTokens` (dark: white @15%, light: #F5F5F7 @40%, saturation 1.7/1.5). Convx is GPL-3.0 and Kyant0/backdrop is Apache-2.0 — check the licence implications before distributing.
+The backdrop shader filter requires Flutter's Impeller renderer (the default on supported iOS and Android devices). Other rendering backends retain transparent surfaces and edge reflections, but do not apply backdrop refraction.

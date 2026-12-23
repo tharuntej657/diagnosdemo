@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../glass.dart';
 import '../state.dart';
 import '../theme.dart';
@@ -40,7 +41,7 @@ class _W extends State<Welcome> {
     'Secure authentication',
     'Family member access controls',
     'Access history',
-    'User-controlled data deletion'
+    'User-controlled data deletion',
   ];
 
   @override
@@ -62,6 +63,7 @@ class _W extends State<Welcome> {
                       ghost: true),
                 ]),
                 const SizedBox(height: 10),
+                const LiquidIntro(),
                 Center(
                   child: Rise(
                     child: Glass(
