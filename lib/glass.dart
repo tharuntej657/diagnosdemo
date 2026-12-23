@@ -174,47 +174,7 @@ class _BS extends State<Backdrop> with SingleTickerProviderStateMixin {
             ]);
           },
         ),
-        RepaintBoundary(
-          child: AnimatedBuilder(
-            animation: c,
-            builder: (_, __) {
-              final t = c.value * 2 * pi;
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  blob(
-                    sz.width * .12 + sin(t) * 32,
-                    sz.height * .12 + cos(t) * 28,
-                    sz.width * .92,
-                    C.cyan,
-                    .24,
-                  ),
-                  blob(
-                    sz.width * .91 + cos(t) * 30,
-                    sz.height * .38 + sin(t) * 40,
-                    sz.width * .86,
-                    C.violet,
-                    .22,
-                  ),
-                  blob(
-                    sz.width * .30 + sin(t + 2) * 34,
-                    sz.height * .94 + cos(t) * 24,
-                    sz.width * .98,
-                    C.teal,
-                    .23,
-                  ),
-                  blob(
-                    sz.width * .76 + cos(t + 1) * 28,
-                    sz.height * .72 + sin(t + 3) * 28,
-                    sz.width * .62,
-                    const Color(0xFFEAA9D2),
-                    .10,
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
+      ),
         if (widget.child != null) RepaintBoundary(child: widget.child!),
       ],
     );
